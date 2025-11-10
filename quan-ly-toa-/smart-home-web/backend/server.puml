@@ -1,0 +1,48 @@
+@startuml
+title Luồng hoạt động của server.js (CoAP + Express + SQLite)
+
+start
+
+:Khởi tạo thư viện và module;
+note right
+coap, express, body-parser,
+path, sqlite3, open
+end note
+
+:Định nghĩa đường dẫn gốc __dirname;
+:Khởi tạo server Express;
+
+:Kết nối CSDL SQLite;
+:Kiểm tra và tạo bảng sensor_data nếu chưa tồn tại;
+
+fork
+  :Khởi tạo CoAP Server;
+  note right
+  Lắng nghe gói tin từ thiết bị IoT
+  qua giao thức CoAP (UDP)
+  end note
+
+  :Xử lý yêu cầu CoAP;
+  if (method == "POST") then (Có dữ liệu)
+    :Parse payload;
+    :Lưu dữ liệu vào SQLite;
+    :Phản hồi "Success";
+  else (Khác)
+    :Phản hồi "Method Not Supported";
+  endif
+fork again
+  :Cấu hình API Express (REST);
+  note right
+  Cho phép người dùng web gửi
+  hoặc xem dữ liệu cảm biến
+  end note
+
+  :GET /api/sensors -> đọc từ SQLite;
+  :POST /api/sensors -> ghi vào SQLite;
+end fork
+
+:Chạy server Express ở cổng 3000;
+:Chạy CoAP server ở cổng 5683;
+
+stop
+@enduml

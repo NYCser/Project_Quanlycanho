@@ -1,0 +1,58 @@
+@startuml
+title Luồng hoạt động xử lý file trong hệ thống FFS (SPIFFS - ESP32)
+
+start
+
+:Khởi tạo hệ thống file;
+if (SPIFFS.begin(true)) then (Thành công)
+    :Hệ thống file sẵn sàng;
+else (Thất bại)
+    :In ra "An error occurred while mounting SPIFFS";
+    stop
+endif
+
+partition "Ghi dữ liệu (writefile)" {
+    :Nhận tham số (filename, content, mode);
+    if (mode == 1) then (Append)
+        :Mở file với chế độ "a";
+    else (Write)
+        :Mở file với chế độ "w";
+    endif
+    :Ghi nội dung content vào file;
+    :Đóng file;
+}
+
+partition "Đọc dữ liệu (readfile)" {
+    :Mở file với chế độ "r";
+    if (File không tồn tại) then (Không có)
+        :Trả về "Failed to open file for reading";
+    else (Có)
+        :Đọc từng byte và nối vào chuỗi content;
+        :Đóng file;
+        :Trả về nội dung file;
+    endif
+}
+
+partition "Xoá file (deletefile)" {
+    :Gọi SPIFFS.remove(filename);
+    :Trả về true nếu xoá thành công;
+}
+
+partition "Liệt kê file (ListFile)" {
+    :Khởi tạo JSON Document;
+    :Mở thư mục gốc "/";
+    while (Còn file trong thư mục?) is (Yes)
+        :Lấy tên file, kích thước và dung lượng tổng;
+        :Thêm vào mảng JSON ListFile;
+        :Mở file kế tiếp;
+    endwhile (No)
+    :Chuyển đổi JSON sang chuỗi showfile;
+    :In showfile qua Serial;
+    :Trả về showfile;
+}
+
+:SQLite Studio đọc file sensors.db từ SPIFFS (qua upload/download);
+:SQLite quản lý và hiển thị dữ liệu cảm biến;
+
+stop
+@enduml
