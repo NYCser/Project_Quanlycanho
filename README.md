@@ -1,5 +1,7 @@
 # Apartment-management-project
 
+link : https://drive.google.com/drive/folders/1nEHvBauV1rQuQMjQr8dnFTSzBrpdgsRu?usp=sharing
+
 Hệ thống nhúng điều khiển và giám sát căn hộ thông minh, tập trung vào việc quản lý năng lượng, môi trường và điều khiển thiết bị thông qua vi điều khiển ESP32 và giao thức truyền tin hiệu năng cao.
 
 ---
